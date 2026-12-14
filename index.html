@@ -1,0 +1,9 @@
+<!doctype html><html><head><meta charset="utf-8"><title>EduCall Agent</title><style>body{font-family:system-ui;max-width:800px;margin:40px auto;padding:0 16px}input{width:75%;padding:12px}button{padding:12px 20px}#log div{margin:10px 0;padding:10px;border-radius:10px;background:#f2f4ff}</style></head><body>
+<h1>🎓 EduCall Agent</h1><p>Ask in any language — Hindi, Telugu, Tamil, Kannada, Malayalam, Bengali, Marathi, English. Try: "fees entha?" / "fees kitni hai?" / "admission documents?"</p>
+<div id="log"></div><input id="m" placeholder="Type or speak your question..."><button onclick="send()">Ask</button> <button onclick="mic()">🎤 Speak</button>
+<h2>Counsellor CRM — enquiries</h2><button onclick="load()">Refresh</button><pre id="crm"></pre>
+<script>
+async function send(){let v=m.value;log.innerHTML+="<div><b>You:</b> "+v+"</div>";let r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:v,save_enquiry:true})});let d=await r.json();log.innerHTML+="<div><b>Agent ("+d.language+"):</b> "+d.reply+"</div>";speechSynthesis.speak(new SpeechSynthesisUtterance(d.reply));m.value=""}
+function mic(){let r=new (window.SpeechRecognition||window.webkitSpeechRecognition)();r.lang="en-IN";r.onresult=e=>{m.value=e.results[0][0].transcript;send()};r.start()}
+async function load(){crm.textContent=JSON.stringify(await (await fetch("/api/enquiries")).json(),null,2)}
+</script></body></html>
